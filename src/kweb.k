@@ -548,6 +548,22 @@ void kweb_scroll_by(int delta, int vis_rows) {
     if (kw_scroll > max_s) { kw_scroll = max_s; }
 }
 
+void kweb_drag_scroll(int y, int h, int my) {
+    let vis_rows = (h - 116) / 16;
+    if (vis_rows < 3) { vis_rows = 3; }
+    let max_s = kw_row - vis_rows + 1;
+    if (max_s <= 0) { kw_scroll = 0; return; }
+    let top = y + 106;
+    let bot = y + h - 42;
+    let track = bot - top;
+    if (track < 16) { return; }
+    let rel = my - top;
+    if (rel < 0) { rel = 0; }
+    if (rel > track) { rel = track; }
+    kw_scroll = (rel * max_s) / track;
+    if (kw_scroll > max_s) { kw_scroll = max_s; }
+}
+
 void kweb_key(u8 ch) {
     if (ch == (u8)KEY_PGUP || ch == (u8)KEY_UP) { kweb_scroll_by(-4, 14); return; }
     if (ch == (u8)KEY_PGDN || ch == (u8)KEY_DOWN) { kweb_scroll_by(4, 14); return; }
@@ -611,8 +627,7 @@ void kweb_click(int x, int y, int w, int h, int mx, int my) {
     if (mx >= x + w - 18 && my >= y + 90 && my < y + h - 24) {
         if (my < y + 108) { kweb_scroll_by(-3, vis_rows); return; }
         if (my >= y + h - 42) { kweb_scroll_by(3, vis_rows); return; }
-        if (my < y + 90 + (h - 114) / 2) { kweb_scroll_by(-6, vis_rows); return; }
-        kweb_scroll_by(6, vis_rows);
+        kweb_drag_scroll(y, h, my);
         return;
     }
     if (my >= y + 96 && my < y + h - 26 && mx < x + w - 20) {
