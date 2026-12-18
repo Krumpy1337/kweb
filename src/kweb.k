@@ -442,7 +442,14 @@ int kweb_fetch_once() {
         if (ulen > 240) { ulen = 240; }
         buf_copy((u8*)((int)kw_path + 11), kw_url, ulen);
         kweb_set_status("Fetching HTTPS via gateway...");
-        return http_get_port((u8*)"10.0.0.73", 9, 80, kw_path, 11 + ulen);
+        let cid = ramfs_find((u8*)"/etc/kpkg.conf", 14);
+        if (cid >= 0 && ramfs_dlen[cid] > 0) {
+            let cp = ramfs_slot_ptr(cid);
+            let cl = ramfs_dlen[cid];
+            if (cl > 0 && (cp[cl - 1] == (u8)10 || cp[cl - 1] == (u8)13)) { cl = cl - 1; }
+            return http_get_port(cp, cl, 80, kw_path, 11 + ulen);
+        }
+        return http_get_port((u8*)"pkg.krumpy.xyz", 14, 80, kw_path, 11 + ulen);
     }
     let u = kw_url;
     let ulen = kw_url_len;
